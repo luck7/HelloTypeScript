@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#5e63d9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Oxford 5000">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="Oxford 5000">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <title>Oxford 5000</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap');
+    :root {
+      --ink: #1b2640;
+      --muted: #7c879b;
+      --line: #e8ebf2;
+      --primary: #5e63d9;
+      --primary-dark: #4c50c7;
+      --primary-pale: #eff0ff;
+      --amber: #bd8025;
+      --amber-pale: #fff7e7;
+      --green: #318b75;
+      --green-pale: #e9f7f1;
+      --page: #f6f7fb;
+      --shadow: 0 8px 30px rgba(38, 49, 87, .045);
+      font-family: 'DM Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--ink);
+      background: var(--page);
+      -webkit-font-smoothing: antialiased;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    body.modal-open { overflow: hidden; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(94, 99, 217, .38); outline-offset: 2px; }
+    button:disabled { cursor: not-allowed; opacity: .45; }
+    [hidden] { display: none !important; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; flex: 0 0 auto; }
+    .shell { width: min(1240px, calc(100% - 64px)); margin: 0 auto; }
+    .site-header { height: 72px; background: rgba(255,255,255,.96); border-bottom: 1px solid #eceef4; }
+    .header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; min-width: 0; }
+    .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #6064d9; color: white; box-shadow: 0 5px 12px rgba(94,99,217,.22); }
+    .brand-mark .icon { width: 21px; height: 21px; stroke-width: 1.8; }
+    .brand-name { display: block; font-family: 'Manrope', sans-serif; font-size: 15px; line-height: 1.15; letter-spacing: -.04em; font-weight: 800; }
+    .brand-name span { color: var(--primary); }
+    .brand-sub { display: block; margin-top: 4px; font-family: 'Manrope', sans-serif; font-size: 8px; line-height: 1; letter-spacing: .12em; font-weight: 800; color: #9aa2b2; }
+    .header-actions { display: flex; align-items: center; gap: 24px; }
+    .save-note { display: flex; gap: 7px; align-items: center; font-size: 12px; color: #8992a3; white-space: nowrap; }
+    .save-note i { width: 7px; height: 7px; background: #67be9f; border-radius: 50%; box-shadow: 0 0 0 3px #e8f6ef; }
+    .export-open, .primary-button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; border: 1px solid var(--primary); background: var(--primary); color: white; border-radius: 10px; padding: 10px 15px; font-size: 13px; font-weight: 700; transition: background .18s, transform .18s, box-shadow .18s; }
+    .export-open:hover, .primary-button:hover { background: var(--primary-dark); box-shadow: 0 6px 16px rgba(94,99,217,.22); transform: translateY(-1px); }
+    .export-open .icon { width: 16px; height: 16px; }
+    main { padding-top: 22px; }
+    .hero { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 160px; padding: 19px 34px; border-radius: 17px; overflow: hidden; background: linear-gradient(112deg, #292e5a 0%, #373a76 55%, #5559a3 100%); color: white; box-shadow: 0 12px 30px rgba(48, 52, 108, .13); }
+    .hero::before { content: ''; position: absolute; width: 330px; height: 330px; right: 210px; top: -225px; border: 1px solid rgba(255,255,255,.1); border-radius: 50%; box-shadow: 0 0 0 45px rgba(255,255,255,.025), 0 0 0 90px rgba(255,255,255,.022); pointer-events: none; }
+    .hero-copy, .hero-progress { position: relative; z-index: 1; }
+    .eyebrow { display: flex; align-items: center; gap: 7px; font-family: 'Manrope', sans-serif; font-size: 9px; font-weight: 800; letter-spacing: .17em; color: #a9aee8; }
+    .eyebrow::before { content: ''; height: 2px; width: 17px; background: #9da3f1; border-radius: 2px; }
+    .hero h1 { margin: 9px 0 6px; font-size: clamp(23px, 2.4vw, 28px); line-height: 1.2; letter-spacing: .015em; font-weight: 700; }
+    .hero h1 em { font-family: 'Manrope', sans-serif; font-style: normal; color: #aeb3ff; }
+    .hero-copy > p { margin: 0; color: #c4c9e8; font-size: 13px; line-height: 1.7; }
+    .hero-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+    .hero-legend span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 7px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.09); color: #e9ebfb; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .hero-legend .icon { width: 14px; height: 14px; color: #f4ce7f; }
+    .hero-legend span:last-child .icon { color: #9ee1cc; }
+    .hero-progress { display: flex; align-items: center; gap: 17px; flex-shrink: 0; padding-left: 35px; border-left: 1px solid rgba(255,255,255,.15); }
+    .progress-ring { --pct: 0%; width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#9fe0ca var(--pct), rgba(255,255,255,.16) 0); }
+    .progress-ring::before { content: ''; grid-area: 1 / 1; width: 62px; height: 62px; border-radius: 50%; background: #484d91; }
+    .progress-ring b { grid-area: 1 / 1; position: relative; color: white; font-family: 'Manrope', sans-serif; font-size: 14px; }
+    .progress-copy small { display: block; color: #b2b9df; font-family: 'Manrope', sans-serif; font-size: 9px; font-weight: 800; letter-spacing: .14em; white-space: nowrap; }
+    .progress-copy strong { display: block; margin-top: 7px; font-family: 'Manrope', sans-serif; font-size: 20px; font-weight: 700; white-space: nowrap; letter-spacing: -.04em; }
+    .progress-copy strong .progress-primary { color: white; font-weight: 700; font-size: 20px; }
+    .progress-copy strong .progress-total { color: #b3b9df; font-weight: 500; font-size: 13px; }
+    .progress-copy p { margin: 5px 0 0; color: #c8cdea; font-size: 11px; }
+    .status-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0 0; }
+    .status-tab { min-width: 0; min-height: 68px; display: flex; align-items: center; gap: 13px; text-align: left; border: 1px solid var(--line); border-radius: 13px; padding: 12px 16px; background: white; color: var(--ink); box-shadow: var(--shadow); transition: border-color .18s, box-shadow .18s, transform .18s; }
+    .status-tab:hover { border-color: #c9ccef; transform: translateY(-1px); }
+    .status-tab.active { border-color: #8b8fe5; box-shadow: 0 0 0 2px rgba(94,99,217,.08), var(--shadow); }
+    .status-icon { display: grid; place-items: center; width: 39px; height: 39px; flex: 0 0 auto; border-radius: 11px; background: #f0f1ff; color: #7478e4; }
+    .status-tab[data-status="favorite"] .status-icon { background: #fff6e6; color: #d69a35; }
+    .status-tab[data-status="removed"] .status-icon { background: #e9f7f1; color: #59a98e; }
+    .status-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .status-copy b { font-size: 13px; line-height: 1; }
+    .status-copy small { color: #9aa3b2; font-size: 11px; white-space: nowrap; }
+    .status-num { margin-left: auto; font-family: 'Manrope', sans-serif; font-size: 23px; font-weight: 700; letter-spacing: -.045em; line-height: 1; }
+    .status-arrow { width: 15px; height: 15px; color: #c5cad6; }
+    .mark-note { display: flex; align-items: flex-start; gap: 7px; margin: 9px 1px 0; color: #909aac; font-size: 11px; line-height: 1.65; }
+    .mark-note .icon { width: 14px; height: 14px; margin-top: 2px; color: #aaaed0; }
+    .workspace { margin-top: 22px; }
+    .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 12px; }
+    .section-kicker { color: #9ea7b8; font-family: 'Manrope', sans-serif; letter-spacing: .13em; font-size: 9px; font-weight: 800; }
+    .section-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 9px; margin: 6px 0 0; }
+    .section-title h2 { margin: 0; font-size: 19px; letter-spacing: .015em; line-height: 1.3; }
+    .section-title span { font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 700; color: #a4adbc; }
+    .section-sub { margin: 5px 0 0; color: #98a1b1; font-size: 11px; line-height: 1.6; }
+    .section-actions { display: flex; align-items: center; gap: 10px; }
+    .bulk-btn { border: 0; background: transparent; padding: 8px 6px; color: #7d879a; font-size: 11px; font-weight: 700; }
+    .bulk-btn:hover { color: var(--primary); }
+    .view-switch { display: flex; gap: 3px; padding: 4px; border: 1px solid #e8ebf2; border-radius: 10px; background: #fff; }
+    .view-btn { display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 7px; padding: 7px 10px; background: transparent; color: #98a0af; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .view-btn .icon { width: 14px; height: 14px; }
+    .view-btn.active { background: #f0f0fe; color: var(--primary); }
+    .filter-panel { padding: 13px 15px 11px; border: 1px solid var(--line); border-radius: 13px; background: white; box-shadow: var(--shadow); }
+    .filter-main { display: grid; grid-template-columns: minmax(210px, 2.4fr) repeat(3, minmax(120px, 1fr)); gap: 9px; }
+    .search { position: relative; display: flex; align-items: center; }
+    .search .icon { position: absolute; left: 13px; color: #a5aebe; width: 16px; height: 16px; pointer-events: none; }
+    .search input, .filter-select { height: 38px; width: 100%; border: 1px solid #eceef4; border-radius: 9px; background: #f9fafc; color: #566176; font-size: 12px; }
+    .search input { padding: 0 13px 0 39px; }
+    .search input::placeholder { color: #a8b0bf; }
+    .search input:focus, .filter-select:focus { background-color: #fff; border-color: #a7abea; }
+    .filter-select { padding: 0 32px 0 12px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2399a3b3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; cursor: pointer; }
+    .alphabet-wrap { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f2f6; min-width: 0; }
+    .alphabet-label { flex-shrink: 0; font-size: 11px; font-weight: 700; color: #a1a9b8; }
+    .alphabet { display: flex; align-items: center; gap: 3px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; min-width: 0; }
+    .alpha { border: 0; border-radius: 6px; min-width: 27px; height: 27px; padding: 0 7px; background: transparent; color: #8d97a8; font-family: 'Manrope', 'Noto Sans SC', sans-serif; font-size: 10px; font-weight: 700; flex: 0 0 auto; }
+    .alpha:hover { color: var(--primary); background: #f4f4fe; }
+    .alpha.active { color: white; background: var(--primary); }
+    .reset-filters { margin-left: auto; flex-shrink: 0; border: 0; background: transparent; color: #9da6b5; font-size: 11px; padding: 6px 2px 6px 6px; }
+    .reset-filters:hover { color: var(--primary); }
+    .results-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 14px 2px 9px; color: #a2abb9; font-size: 11px; flex-wrap: wrap; }
+    .page-size-wrap { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: #8d97a8; font-size: 11px; white-space: nowrap; }
+    .page-size-wrap select { height: 30px; padding: 0 26px 0 10px; border: 1px solid #eceef4; border-radius: 8px; background-color: #f9fafc; color: #566176; font-size: 11px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2399a3b3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; cursor: pointer; }
+    .page-size-wrap select:focus { background-color:#fff; border-color:#a7abea; outline: 3px solid rgba(94,99,217,.18); outline-offset: 0; }
+    .results-meta b { color: #6b7589; font-weight: 700; }
+    .results-meta .tip { display: flex; gap: 6px; align-items: center; }
+    .results-meta .icon { width: 14px; height: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .word-card { display: flex; flex-direction: column; min-width: 0; min-height: 160px; padding: 14px 15px 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); transition: border-color .18s, transform .18s, box-shadow .18s; }
+    .word-card:hover { transform: translateY(-2px); border-color: #cfd2ea; box-shadow: 0 10px 24px rgba(38,49,87,.075); }
+    .word-card.is-favorite { border-color: #f0dfb9; }
+    .word-card.is-removed { border-color: #cce9df; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 7px; min-height: 21px; }
+    .level-group { display: flex; flex-wrap: wrap; gap: 4px; }
+    .level-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 29px; height: 20px; padding: 0 6px; border-radius: 5px; font-family: 'Manrope', sans-serif; font-size: 9px; font-weight: 800; letter-spacing: .02em; }
+    .level-A1 { background: #e5f5ef; color: #4d9b80; }
+    .level-A2 { background: #e9f2ff; color: #5a8ec5; }
+    .level-B1 { background: #fff4dc; color: #ba8a39; }
+    .level-B2 { background: #fcebed; color: #ca7582; }
+    .level-C1 { background: #ede8ff; color: #7a6cc7; }
+    .phonetic-row { display: flex; align-items: center; gap: 6px; margin: 3px 0 0; flex-wrap: wrap; }
+    .phonetic-row .phonetic { margin: 0; }
+    .speak-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 1px solid #e9ebf2; border-radius: 7px; background: #fff; color: #5e63d9; flex: 0 0 auto; transition: background .15s, border-color .15s, transform .15s; }
+    .speak-btn:hover { background: #f0f0fe; border-color: #c9ccef; transform: translateY(-1px); }
+    .speak-btn:active { transform: translateY(0); }
+    .speak-btn.playing { background: #eff0ff; border-color: #a3a7ed; color: var(--primary); animation: speakPulse .9s ease; }
+    @keyframes speakPulse { 0%{ transform: scale(1);} 50%{ transform: scale(1.07);} 100%{ transform: scale(1);} }
+    .speak-btn .icon { width: 14px; height: 14px; stroke-width: 1.9; }
+    .flash-phonetic-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px 0 0; min-height: 28px; }
+    .flash-phonetic-row .flash-phonetic { margin: 0; }
+    .flash-phonetic-row .speak-btn { width: 32px; height: 32px; border-radius: 9px; }
+    .flash-phonetic-row .speak-btn .icon { width: 16px; height: 16px; }
+    .card-number { color: #c3cad4; font-family: 'Manrope', sans-serif; font-size: 10px; font-weight: 700; }
+    .card-state { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .card-state.favorite { color: #c58a2e; }
+    .card-state.removed { color: #4a9f84; }
+    .card-state .icon { width: 12px; height: 12px; }
+    .word-content { padding: 11px 1px 11px; flex: 1; min-width: 0; }
+    .word-content h3 { margin: 0; font-family: 'Manrope', 'Noto Sans SC', sans-serif; font-size: 18px; line-height: 1.2; letter-spacing: -.025em; overflow-wrap: anywhere; }
+    .word-content p { margin: 6px 0 0; color: #98a2b1; font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+    .word-content .phonetic { margin: 3px 0 0; color: #8d97ab; font-size: 11px; font-family: 'Manrope', ui-monospace, monospace; letter-spacing: .02em; }
+    .flash-phonetic { margin: 6px 0 0; color: #8e98aa; font-size: 13px; font-family: 'Manrope', ui-monospace, monospace; letter-spacing: .02em; min-height: 18px; }
+    .pos-list { margin: 6px 0 0; display: flex; flex-direction: column; gap: 3px; }
+    .pos-item { display: flex; gap: 6px; align-items: baseline; font-size: 11px; line-height: 1.45; color: #6e7a90; }
+    .pos-tag { flex: 0 0 auto; color: #5e63d9; font-weight: 700; font-family: 'Manrope', sans-serif; font-size: 10px; }
+    .pos-zh { color: #3a455c; font-weight: 600; }
+    .flash-pos-list { display: flex; flex-direction: column; gap: 4px; align-items: center; margin-top: 4px; }
+    .flash-pos-item { font-size: 12px; line-height: 1.5; color: #3a455c; }
+    .flash-pos-item .pos-tag { font-size: 11px; }
+    .flash-pos-item .pos-zh { font-weight: 700; }
+    .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding-top: 9px; border-top: 1px solid #f2f3f6; }
+    .mark-btn { display: inline-flex; justify-content: center; align-items: center; gap: 5px; min-width: 0; min-height: 32px; padding: 6px 5px; border: 1px solid #edf0f5; border-radius: 7px; background: #fafbfc; color: #8993a4; font-size: 11px; font-weight: 700; transition: background .15s, color .15s, border-color .15s; }
+    .mark-btn .icon { width: 14px; height: 14px; }
+    .mark-btn.favorite { color: #946417; border-color: #f1e4ca; background: #fffaf1; }
+    .mark-btn.removed { color: #287963; border-color: #dceee7; background: #f5fbf8; }
+    .mark-btn.favorite:hover, .mark-btn.favorite.selected { color: #b87c21; border-color: #f2deb3; background: #fff8e9; }
+    .mark-btn.favorite.selected .icon { fill: #e9bc63; }
+    .mark-btn.removed:hover, .mark-btn.removed.selected { color: #318b75; border-color: #cceadf; background: #eef9f4; }
+    /* ---- 竖排图标：单词卡右侧 ---- */
+    .word-card { padding: 14px 52px 12px 15px; position: relative; }
+    .word-card .card-actions { position: absolute; right: 9px; top: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 8px; justify-content: flex-start; align-items: center; padding: 0; border: 0; background: transparent; }
+    .word-card .mark-btn { width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0; border-radius: 10px; display: grid; place-items: center; font-size: 0; line-height: 0; }
+    .word-card .mark-btn .icon { width: 16px; height: 16px; }
+    .word-card .mark-btn.favorite { color: #9a6a14; }
+    .word-card .mark-btn.favorite.selected { color: #b87c21; background: #fff8e9; border-color: #f2deb3; box-shadow: 0 2px 8px rgba(232,186,95,.18); }
+    .word-card .mark-btn.favorite.selected .icon { fill: #f3c96a; stroke: #b87c21; }
+    .word-card .mark-btn.removed { color: #7a8a9a; }
+    .word-card .mark-btn.removed.selected { color: #c0392b; background: #fef1ef; border-color: #f2c9c3; box-shadow: 0 2px 8px rgba(220,90,75,.14); }
+    .word-card .mark-btn.removed .icon { stroke-width: 1.9; }
+    /* 闪卡里的按钮保持文字版，不受上条影响 */
+    .flash-mark-actions .mark-btn { width: auto; height: auto; min-width: 128px; min-height: 37px; padding: 6px 12px; font-size: 11px; border-radius: 7px; display: inline-flex; gap: 5px; }
+    .flash-mark-actions .mark-btn .icon { width: 14px; height: 14px; }
+    .empty { grid-column: 1 / -1; padding: 47px 24px; text-align: center; border: 1px dashed #dce0ec; border-radius: 13px; background: rgba(255,255,255,.75); }
+    .empty-icon { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto 13px; border-radius: 14px; background: #f0f0fe; color: #8589df; }
+    .empty h3 { margin: 0; font-size: 15px; }
+    .empty p { margin: 8px 0 0; color: #9aa4b4; font-size: 12px; line-height: 1.7; }
+    .empty button { margin-top: 14px; border: 0; background: transparent; color: var(--primary); font-size: 12px; font-weight: 700; }
+    .pager { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 22px 0 0; }
+    .page-btn { display: grid; place-items: center; min-width: 33px; height: 33px; padding: 0 9px; border: 1px solid #e8ebf2; border-radius: 8px; background: #fff; color: #8d97a8; font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 700; }
+    .page-btn:hover:not(:disabled) { border-color: #b8bbe9; color: var(--primary); }
+    .page-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .page-ellipsis { padding: 0 4px; color: #b2bac6; font-size: 12px; }
+    .page-caption { margin-left: 7px; color: #a1aab8; font-size: 11px; }
+    .flash-wrap { margin-top: 0; }
+    .flash-card { max-width: 700px; min-height: 320px; margin: 0 auto; padding: 25px 28px 22px; border: 1px solid var(--line); border-radius: 16px; background: white; box-shadow: var(--shadow); }
+    .flash-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .flash-top .section-kicker { color: #a9b0c0; }
+    .flash-index { font-family: 'Manrope', sans-serif; color: #a1aaba; font-size: 11px; font-weight: 700; }
+    .flash-main { text-align: center; padding: 25px 0 19px; }
+    .flash-levels { display: flex; justify-content: center; gap: 5px; min-height: 20px; }
+    .flash-main h3 { margin: 15px 0 8px; font-family: 'Manrope', 'Noto Sans SC', sans-serif; font-size: clamp(29px, 4vw, 40px); letter-spacing: -.04em; overflow-wrap: anywhere; }
+    .flash-pos { min-height: 20px; margin: 0; color: #8e98aa; font-size: 12px; }
+    .reveal-btn { margin-top: 11px; padding: 7px 11px; border: 0; border-radius: 7px; background: #f4f5fb; color: #828ca1; font-size: 11px; font-weight: 700; }
+    .reveal-btn:hover { color: var(--primary); background: #f0f0fe; }
+    .flash-mark-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+    .flash-mark-actions .mark-btn { min-width: 128px; min-height: 37px; }
+    .flash-nav { display: flex; justify-content: center; gap: 8px; margin-top: 21px; padding-top: 18px; border-top: 1px solid #f0f1f5; }
+    .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 13px; border: 1px solid #e9ebf2; border-radius: 8px; background: white; color: #69748a; font-size: 11px; font-weight: 700; }
+    .secondary-button:hover:not(:disabled) { border-color: #b8bbe9; color: var(--primary); }
+    .secondary-button .icon { width: 14px; height: 14px; }
+    .flash-hint { margin: 13px 0 0; text-align: center; color: #a9b1be; font-size: 11px; line-height: 1.6; }
+    .footer { display: flex; justify-content: space-between; gap: 15px; flex-wrap: wrap; margin: 42px 0 25px; padding-top: 18px; border-top: 1px solid #e8eaf1; color: #a5adbb; font-size: 10px; line-height: 1.7; }
+    .footer strong { color: #8993a3; font-weight: 700; }
+    .overlay { position: fixed; z-index: 50; inset: 0; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(25,33,58,.56); backdrop-filter: blur(5px); }
+    .modal { width: min(560px, 100%); max-height: min(90vh, 780px); overflow-y: auto; border-radius: 16px; background: #fff; box-shadow: 0 28px 75px rgba(20,28,55,.28); }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 22px 24px 17px; border-bottom: 1px solid #f0f1f5; }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .modal-head p { margin: 6px 0 0; color: #9aa3b2; font-size: 11px; line-height: 1.6; }
+    .close-btn { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid #edf0f5; border-radius: 8px; background: #fafbfc; color: #9ca6b5; }
+    .close-btn:hover { color: var(--ink); }
+    .close-btn .icon { width: 16px; height: 16px; }
+    .modal-body { padding: 19px 24px 23px; }
+    .field { margin-bottom: 16px; }
+    .field > label, .field-label { display: block; margin-bottom: 8px; color: #616d81; font-size: 11px; font-weight: 700; }
+    .modal-input, .modal-select, .preview { width: 100%; border: 1px solid #e8ebf2; border-radius: 8px; background: #fafbfc; color: #566176; font-size: 12px; }
+    .modal-input, .modal-select { height: 40px; padding: 0 12px; }
+    .modal-select { cursor: pointer; }
+    .format-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+    .checkbox-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+    .checkbox-group .checkbox { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid #e9ebf2; border-radius: 9px; background: #fff; cursor: pointer; user-select: none; font-size: 12px; }
+    .checkbox-group .checkbox:has(input:checked) { border-color: #a3a7ed; background: #f6f6ff; color: var(--primary); }
+    .checkbox-group .checkbox input { width: 14px; height: 14px; accent-color: var(--primary); }
+    .checkbox-group .checkbox small { color: #9aa3b6; font-size: 11px; margin-left: 2px; }
+    .field-hint { margin: 6px 0 0; color: #9aa3b6; font-size: 10px; line-height: 1.5; }
+    .field-hint code { background: #f4f5fb; padding: 1px 4px; border-radius: 4px; font-size: 10px; }
+    .format-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 10px 9px; min-width: 0; border: 1px solid #e9ebf2; border-radius: 9px; background: #fff; color: #697489; text-align: left; }
+    .format-btn strong { font-family: 'Manrope', sans-serif; font-size: 11px; }
+    .format-btn span { color: #adb5c1; font-size: 10px; white-space: nowrap; }
+    .format-btn.selected { border-color: #a3a7ed; background: #f6f6ff; color: var(--primary); box-shadow: 0 0 0 1px rgba(94,99,217,.06); }
+    .preview { min-height: 89px; padding: 10px 11px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; line-height: 1.6; }
+    .preview-note { margin: 5px 0 0; color: #a6aebb; font-size: 10px; line-height: 1.5; }
+    .modal-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+    .export-count { color: #99a3b3; font-size: 11px; }
+    .modal-buttons { display: flex; gap: 8px; }
+    .modal-buttons .secondary-button, .modal-buttons .primary-button { min-height: 37px; font-size: 11px; }
+    .toast { position: fixed; z-index: 80; left: 50%; bottom: 24px; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; width: max-content; max-width: calc(100% - 32px); padding: 11px 15px; border-radius: 10px; background: #29344d; color: white; box-shadow: 0 8px 25px rgba(27,38,64,.2); font-size: 12px; line-height: 1.5; transition: opacity .2s, transform .2s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 1020px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .filter-main { grid-template-columns: minmax(200px, 2fr) repeat(3, minmax(110px, 1fr)); }
+      .hero { padding-left: 30px; padding-right: 30px; }
+    }
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 36px, 1240px); }
+      .site-header { height: 66px; }
+      .save-note { display: none; }
+      main { padding-top: 18px; }
+      .hero { min-height: 0; padding: 25px; }
+      .hero-progress { padding-left: 20px; gap: 11px; }
+      .progress-ring { width: 59px; height: 59px; }
+      .progress-ring::before { width: 49px; height: 49px; }
+      .progress-ring b { font-size: 12px; }
+      .progress-copy strong, .progress-copy strong .progress-primary { font-size: 16px; }
+      .status-tab { padding: 13px 12px; gap: 9px; }
+      .status-icon { width: 34px; height: 34px; }
+      .status-num { font-size: 18px; }
+      .status-arrow { display: none; }
+      .status-copy small { font-size: 10px; }
+      .filter-main { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .search { grid-column: 1 / -1; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .alphabet-wrap { gap: 7px; }
+      .results-meta .tip { display: none; }
+    }
+    @media (max-width: 500px) {
+      .shell { width: calc(100% - 28px); }
+      .brand-sub { font-size: 7px; }
+      .brand-name { font-size: 14px; }
+      .header-actions { gap: 0; }
+      .export-open { padding: 9px 11px; font-size: 12px; }
+      .hero { display: block; padding: 18px 21px; }
+      .hero h1 { font-size: 23px; }
+      .hero-copy > p { max-width: 280px; }
+      .hero-progress { position: absolute; right: 18px; bottom: 19px; border: 0; padding: 0; opacity: .85; }
+      .hero-progress .progress-copy { display: none; }
+      .progress-ring { width: 47px; height: 47px; }
+      .progress-ring::before { width: 39px; height: 39px; }
+      .progress-ring b { font-size: 10px; }
+      .hero-legend { max-width: calc(100% - 48px); }
+      .hero-legend span { font-size: 10px; }
+      .status-grid { gap: 7px; }
+      .status-tab { display: grid; grid-template-columns: auto 1fr; gap: 8px; min-height: 84px; padding: 11px 9px; }
+      .status-icon { width: 28px; height: 28px; border-radius: 8px; }
+      .status-icon .icon { width: 15px; height: 15px; }
+      .status-copy { gap: 3px; }
+      .status-copy b { font-size: 11px; }
+      .status-copy small { font-size: 9px; white-space: normal; }
+      .status-num { grid-column: 2; margin: -1px 0 0; font-size: 16px; }
+      .workspace { margin-top: 24px; }
+      .section-head { align-items: flex-end; }
+      .section-title h2 { font-size: 17px; }
+      .section-sub { max-width: 220px; }
+      .section-actions { gap: 3px; flex-wrap: wrap; justify-content: flex-end; }
+      .view-btn { padding: 7px; }
+      .bulk-btn { font-size: 10px; padding: 5px; }
+      .filter-panel { padding: 12px; }
+      .filter-main { gap: 6px; }
+      .filter-select { padding-left: 7px; padding-right: 20px; font-size: 11px; background-position: right 6px center; }
+      .alphabet-label { display: none; }
+      .reset-filters { font-size: 10px; }
+      .grid { gap: 8px; }
+      .word-card { min-height: 166px; padding: 12px 50px 10px 10px; }
+      .word-content h3 { font-size: 16px; }
+      .word-card .card-actions { gap: 6px; right: 8px; top: 10px; }
+      .word-card .mark-btn { width: 32px; height: 32px; min-width: 32px; min-height: 32px; }
+      .mark-btn { font-size: 10px; }
+      .mark-btn .icon { width: 13px; height: 13px; }
+      .flash-card { padding: 20px 15px; }
+      .format-grid { grid-template-columns: repeat(2, 1fr); }
+      .modal-head { padding: 19px 18px 15px; }
+      .modal-body { padding: 17px 18px 19px; }
+      .modal-actions { align-items: flex-start; flex-direction: column; }
+      .modal-buttons { width: 100%; justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C9.7 4.8 7 4.5 3.5 5.3v13c3.5-.8 6.2-.5 8.5 1.2m0-13c2.3-1.7 5-2 8.5-1.2v13c-3.5-.8-6.2-.5-8.5 1.2m0-13v13"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.2.9-4.5 4.4 1.1 6.2-5.5-2.9-5.5 2.9 1.1-6.2L3.1 9.5l6.2-.9L12 3Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.3 4.3L19 6.6"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.2 12 2.5 2.5 5.2-5.2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v11m-4-4 4 4 4-4M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="6.6"/><path d="m16 16 4.2 4.2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24"><rect x="6" y="5" width="13" height="15" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.2-5.7L3 9m0-5v5h5"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7h3.5c4.5 0 4.5 10 9 10H20m-3-3 3 3-3 3M4 17h3.5c1.5 0 2.5-1.1 3.4-2.6M13 9.6C14 8.1 15 7 16.5 7H20m-3-3 3 3-3 3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 2-2h4a1 1 0 0 1 2 2v2"/><path d="M5 6l1 13.5a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2L19 6"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8 8 0 0 1 0 12"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="Oxford 5000，回到顶部">
+        <span class="brand-mark"><svg class="icon"><use href="#i-book"></use></svg></span>
+        <span><span class="brand-name">Oxford 5000</span><span class="brand-sub">OXFORD 5000 · AMERICAN ENGLISH</span></span>
+      </a>
+      <div class="header-actions">
+        <span class="save-note" id="saveNote"><i></i><span>标记自动保存在本地</span></span>
+        <button class="export-open" id="openExport"><svg class="icon"><use href="#i-download"></use></svg>导出标记</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell" id="top">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <div class="eyebrow">YOUR PERSONAL WORD LIST</div>
+        <h1 id="heroTitle">好好记住，每一个单词<em>.</em></h1>
+        <p>收藏需要继续学习的词；熟记后移除，让学习更有方向。</p>
+        <div class="hero-legend">
+          <span><svg class="icon"><use href="#i-star"></use></svg>收藏 · 留待学习</span>
+          <span><svg class="icon"><use href="#i-check-circle"></use></svg>移除 · 已经熟记</span>
+        </div>
+      </div>
+      <div class="hero-progress" aria-label="已熟记进度">
+        <div class="progress-ring" id="progressRing"><b id="progressPercent">0%</b></div>
+        <div class="progress-copy"><small>WORDS MASTERED</small><strong><span class="progress-primary" id="heroRemoved">0</span> <span class="progress-total">/ <span id="heroTotal">4,916</span></span></strong><p>已熟记的词目</p></div>
+      </div>
+    </section>
+
+    <nav class="status-grid" aria-label="按学习状态查看单词">
+      <button class="status-tab active" data-status="learning" aria-pressed="true">
+        <span class="status-icon"><svg class="icon"><use href="#i-book"></use></svg></span>
+        <span class="status-copy"><b>学习中</b><small>未移除的单词</small></span>
+        <strong class="status-num" id="learningCount">4,916</strong><svg class="icon status-arrow"><use href="#i-arrow"></use></svg>
+      </button>
+      <button class="status-tab" data-status="favorite" aria-pressed="false">
+        <span class="status-icon"><svg class="icon"><use href="#i-star"></use></svg></span>
+        <span class="status-copy"><b>已收藏</b><small>需要继续学习</small></span>
+        <strong class="status-num" id="favoriteCount">0</strong><svg class="icon status-arrow"><use href="#i-arrow"></use></svg>
+      </button>
+      <button class="status-tab" data-status="removed" aria-pressed="false">
+        <span class="status-icon"><svg class="icon"><use href="#i-check-circle"></use></svg></span>
+        <span class="status-copy"><b>已移除</b><small>已熟记，不再学习</small></span>
+        <strong class="status-num" id="removedCount">0</strong><svg class="icon status-arrow"><use href="#i-arrow"></use></svg>
+      </button>
+    </nav>
+    <p class="mark-note"><svg class="icon"><use href="#i-info"></use></svg><span>收藏和移除是两种不同状态，切换时会自动更新；移除的单词不再出现在学习清单，可随时在「已移除」中恢复。</span></p>
+
+    <section class="workspace" id="workspace" aria-label="单词管理">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">YOUR VOCABULARY</div>
+          <div class="section-title"><h2 id="listTitle">学习清单</h2><span id="resultCount">4,916 WORDS</span></div>
+          <p class="section-sub" id="listDescription">所有未移除的单词，包括已收藏的词。</p>
+        </div>
+        <div class="section-actions">
+          <button class="bulk-btn" id="bulkAction" hidden></button>
+          <div class="view-switch" aria-label="选择单词视图">
+            <button class="view-btn active" data-view="grid" aria-pressed="true"><svg class="icon"><use href="#i-grid"></use></svg>网格</button>
+            <button class="view-btn" data-view="flash" aria-pressed="false"><svg class="icon"><use href="#i-cards"></use></svg>背诵</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-panel">
+        <div class="filter-main">
+          <label class="search"><svg class="icon"><use href="#i-search"></use></svg><input type="search" id="search" placeholder="搜索单词、词性或等级…" aria-label="搜索单词、词性或等级" autocomplete="off"></label>
+          <select class="filter-select" id="levelFilter" aria-label="筛选等级"><option value="all">全部等级</option><option value="A1">A1 · 入门</option><option value="A2">A2 · 基础</option><option value="B1">B1 · 进阶</option><option value="B2">B2 · 中高阶</option><option value="C1">C1 · 高阶</option></select>
+          <select class="filter-select" id="posFilter" aria-label="筛选词性"><option value="all">全部词性</option><option value="noun">名词 n.</option><option value="verb">动词 v.</option><option value="adj">形容词 adj.</option><option value="adv">副词 adv.</option><option value="prep">介词 prep.</option><option value="pron">代词 pron.</option><option value="det">限定词 det.</option><option value="conj">连词 conj.</option><option value="number">数词 number</option><option value="exclam">感叹词 exclam.</option><option value="article">冠词 article</option><option value="infinitive">不定式标记</option></select>
+          <select class="filter-select" id="sortFilter" aria-label="排序方式"><option value="pdf">原文顺序</option><option value="alpha">A → Z 字母序</option><option value="level">等级 A1 → C1</option><option value="random">随机打乱</option></select>
+        </div>
+        <div class="alphabet-wrap"><span class="alphabet-label">首字母</span><div class="alphabet" id="alphabet" aria-label="按首字母筛选"></div><button class="reset-filters" id="resetFilters">重置筛选</button></div>
+      </div>
+      <div class="results-meta"><span id="rangeLabel">正在加载词目…</span><span class="tip"><svg class="icon"><use href="#i-info"></use></svg>每个单词都可分别收藏或标记移除</span><label class="page-size-wrap" id="pageSizeWrap"><span>每页</span><select id="pageSize" aria-label="每页显示数量"><option value="12">12</option><option value="24" selected>24</option><option value="36">36</option><option value="48">48</option></select><span>条</span></label></div>
+
+      <div class="grid" id="grid"></div>
+      <div class="flash-wrap" id="flashWrap" hidden>
+        <div id="flashEmpty" hidden></div>
+        <div id="flashContent">
+          <div class="flash-card">
+            <div class="flash-top"><span class="section-kicker">STUDY CARD</span><span class="flash-index" id="flashIndex">1 / 4,916</span></div>
+            <div class="flash-main">
+              <div class="flash-levels" id="flashLevels"></div>
+              <h3 id="flashWord"></h3>
+              <div class="flash-phonetic-row"><p class="flash-phonetic" id="flashPhonetic"></p><button class="speak-btn" id="flashSpeak" aria-label="美式发音" title="美式发音"><svg class="icon"><use href="#i-volume"></use></svg></button></div>
+              <div class="flash-pos" id="flashPos">先想一想这个单词的词性</div>
+              <button class="reveal-btn" id="revealButton">显示 PDF 原文词性</button>
+            </div>
+            <div class="flash-mark-actions">
+              <button class="mark-btn favorite" id="flashFavorite"></button>
+              <button class="mark-btn removed" id="flashRemoved"></button>
+            </div>
+            <div class="flash-nav">
+              <button class="secondary-button" id="flashPrev"><svg class="icon"><use href="#i-left"></use></svg>上一个</button>
+              <button class="secondary-button" id="flashShuffle"><svg class="icon"><use href="#i-shuffle"></use></svg>随机打乱</button>
+              <button class="secondary-button" id="flashNext">下一个<svg class="icon"><use href="#i-right"></use></svg></button>
+            </div>
+          </div>
+          <p class="flash-hint">← / → 切换单词 · 空格显示词性 · F 收藏 · M 移除 / 恢复</p>
+        </div>
+      </div>
+      <nav class="pager" id="pager" aria-label="分页"></nav>
+    </section>
+
+    <footer class="footer"><span><strong>Oxford 5000</strong> &nbsp; 把积累，变成掌握。</span><span>基于 American Oxford 3000 + 5000 PDF · 词库 4,916 条 · 中文释义来自 ECDICT · <a href="data/Oxford5000.txt" download style="color:#5e63d9;text-decoration:none;font-weight:700;">下载词库文本</a> · <a href="words.json" download style="color:#5e63d9;text-decoration:none;">words.json</a></span></footer>
+  </main>
+
+  <div class="overlay" id="exportOverlay" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="exportTitle" aria-describedby="exportDesc">
+      <div class="modal-head"><div><h2 id="exportTitle">导出标记的单词</h2><p id="exportDesc">收藏和移除是不同的标记，可分别导出，也可以一起导出。</p></div><button class="close-btn" id="closeExport" aria-label="关闭导出窗口"><svg class="icon"><use href="#i-x"></use></svg></button></div>
+      <div class="modal-body">
+        <div class="field"><span class="field-label">导出范围（可多选）</span><div class="checkbox-group" id="exportScopeGroup"><label class="checkbox"><input type="checkbox" id="exportFav" checked><span>已收藏</span><small id="exportFavCount">0</small></label><label class="checkbox"><input type="checkbox" id="exportRemoved" checked><span>已移除</span><small id="exportRemovedCount">0</small></label></div><p class="field-hint">勾选一个或两个标记，分别导出；两项都勾选时将下载两个文件，文件名自动加 <code>-favorite</code> / <code>-removed</code> 后缀</p></div>
+        <div class="field"><span class="field-label">文件格式</span><div class="format-grid" aria-label="导出格式"><button class="format-btn selected" data-format="txt" aria-pressed="true"><strong>TXT</strong><span>纯文本</span></button><button class="format-btn" data-format="csv" aria-pressed="false"><strong>CSV</strong><span>电子表格</span></button><button class="format-btn" data-format="json" aria-pressed="false"><strong>JSON</strong><span>结构化数据</span></button><button class="format-btn" data-format="anki" aria-pressed="false"><strong>Anki</strong><span>制表符分隔</span></button><button class="format-btn" data-format="md" aria-pressed="false"><strong>MD</strong><span>Markdown</span></button></div></div>
+        <div class="field"><label for="fileName">文件名（不含扩展名）</label><input class="modal-input" id="fileName" type="text" value="oxford5000-marked" maxlength="100"></div>
+        <div class="field"><label for="preview">内容预览</label><textarea class="preview" id="preview" readonly></textarea><p class="preview-note" id="previewNote">预览最多显示前 15 条；下载文件包含所选范围内的全部单词和标记状态。</p></div>
+        <div class="modal-actions"><span class="export-count" id="exportCount">共 0 条标记</span><div class="modal-buttons"><button class="secondary-button" id="copyExport">复制全部</button><button class="primary-button" id="downloadExport"><svg class="icon" style="width:15px;height:15px"><use href="#i-download"></use></svg>下载文件</button></div></div>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+
+// ===== App =====
+let WORDS = [];
+let WORDS_LOADING = true;
+let WORDS_ERROR = null;
+// 异步加载外部词库文本文件 words.json（已单独提取）· 兼容 file:// 本地直接打开
+async function loadWords(){
+  // file:// 直接双击打开时，fetch 会被浏览器拦截，改用 words.js (script) 回退
+  const isFile = location.protocol === 'file:';
+  if(isFile && window.WORDS_DATA && Array.isArray(window.WORDS_DATA)){
+    try{
+      WORDS = window.WORDS_DATA;
+      WORDS.forEach(w=>{
+        w._posPure = stripLevels(w.pos);
+        w._displayPos = w._posPure + (w.zh ? ' ' + w.zh : '');
+      });
+      WORDS_LOADING = false;
+      onWordsLoaded();
+      return;
+    }catch(e){ console.error('WORDS_DATA 处理失败', e); }
+  }
+  if(isFile){
+    // 动态加载 words.js（858KB），仅 file:// 时触发，http(s) 走 fetch 更高效
+    try{
+      await new Promise((resolve, reject)=>{
+        const s=document.createElement('script');
+        s.src='words.js';
+        s.onload=resolve;
+        s.onerror=()=> reject(new Error('words.js 加载失败'));
+        document.head.appendChild(s);
+      });
+      if(window.WORDS_DATA && Array.isArray(window.WORDS_DATA)){
+        WORDS = window.WORDS_DATA;
+        WORDS.forEach(w=>{
+          w._posPure = stripLevels(w.pos);
+          w._displayPos = w._posPure + (w.zh ? ' ' + w.zh : '');
+        });
+        WORDS_LOADING = false;
+        onWordsLoaded();
+        return;
+      }
+    }catch(e){
+      console.warn('file:// 回退加载 words.js 失败，尝试 fetch', e);
+    }
+  }
+  try{
+    const res = await fetch('words.json', {cache: 'no-cache'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data = await res.json();
+    WORDS = data;
+    // 预计算
+    WORDS.forEach(w=>{
+      w._posPure = stripLevels(w.pos);
+      w._displayPos = w._posPure + (w.zh ? ' ' + w.zh : '');
+    });
+    WORDS_LOADING = false;
+    onWordsLoaded();
+  }catch(e){
+    console.error('加载 words.json 失败', e);
+    WORDS_ERROR = e.message || String(e);
+    WORDS_LOADING = false;
+    const grid=document.getElementById('grid');
+    if(grid) grid.innerHTML = `<div class="empty"><div class="empty-icon"><svg class="icon"><use href="#i-info"></use></svg></div><h3>词库加载失败</h3><p>无法加载 words.json：${escapeHtml(WORDS_ERROR)}<br>${isFile ? '检测到 file:// 协议：请确保 words.js 与 index.html 同目录，或改用本地服务：<code>python -m http.server</code> 后访问 http://localhost:8000' : '请确认文件与 index.html 同目录且通过 http(s) 访问（file:// 需启动本地服务）。'}</p><p style="margin-top:10px;font-size:11px;color:#8e98aa">备用文本：<a href="data/Oxford5000.txt" target="_blank" style="color:#5e63d9">data/Oxford5000.txt</a> · <a href="words.json" target="_blank" style="color:#5e63d9">words.json</a> · <a href="words.js" target="_blank" style="color:#5e63d9">words.js</a></p></div>`;
+    // 仍尝试初始化以显示空状态
+    try{ onWordsLoaded(); }catch(_){}
+  }
+}
+function onWordsLoaded(){
+  // 重新计算依赖 WORDS 的全局
+  try{
+    // 更新 TOTAL (词库已单独提取为外部文本文件)
+    TOTAL = WORDS.length;
+    // 更新 hero 总数等（若已缓存 DOM）
+    const ht=document.getElementById('heroTotal');
+    if(ht) ht.textContent = WORDS.length.toLocaleString();
+    const rc=document.getElementById('resultCount');
+    if(rc) rc.textContent = WORDS.length.toLocaleString()+' WORDS';
+    const lc=document.getElementById('learningCount');
+    if(lc && !lc.textContent.trim()) lc.textContent = WORDS.length.toLocaleString();
+  }catch(e){}
+  // 首次渲染
+  if(typeof renderAll === 'function'){
+    try{ renderAll(); updateCounts(); updateExportPreview(); }catch(e){ console.error(e); }
+  }
+}
+// ---- 美式发音 TTS (en-US) ----
+let ttsVoices = [];
+function loadTTSVoices(){
+  try{ ttsVoices = speechSynthesis.getVoices() || []; }catch(e){ ttsVoices=[]; }
+}
+if('speechSynthesis' in window){
+  loadTTSVoices();
+  speechSynthesis.addEventListener('voiceschanged', loadTTSVoices);
+  // iOS needs a kick
+  setTimeout(loadTTSVoices, 500);
+}
+function getSpeakText(head){
+  if(!head) return '';
+  // 取逗号前第一变形，移除括号备注
+  let t = head.split(',')[0].split('(')[0].trim();
+  // 移除首尾的引号等
+  t = t.replace(/^["'\s]+|["'\s]+$/g,'');
+  return t;
+}
+function speakAmerican(head, btn){
+  if(!head) return;
+  const text = getSpeakText(head);
+  if(!text) return;
+  if(!('speechSynthesis' in window)){
+    toast('浏览器不支持语音合成');
+    return;
+  }
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-US';
+  utter.rate = 0.92;
+  utter.pitch = 1;
+  // 优先选 en-US 声音
+  if(ttsVoices && ttsVoices.length){
+    const v = ttsVoices.find(x=> x.lang==='en-US') || ttsVoices.find(x=> x.lang && x.lang.toLowerCase().startsWith('en-us')) || ttsVoices.find(x=> x.lang && x.lang.toLowerCase().startsWith('en'));
+    if(v) utter.voice = v;
+  }
+  if(btn){
+    btn.classList.add('playing');
+    utter.onend = ()=> btn.classList.remove('playing');
+    utter.onerror = ()=> btn.classList.remove('playing');
+  }
+  // 解锁 iOS 音频
+  speechSynthesis.speak(utter);
+}
+
+let TOTAL = 0; // 将在 onWordsLoaded 中赋值为 WORDS.length
+
+// Precompute posPure cache
+function stripLevels(pos){
+  return pos.replace(/\s*\b(A1|A2|B1|B2|C1)\b/g,'')
+            .replace(/\s*,\s*/g, ', ')
+            .replace(/\s{2,}/g,' ')
+            .trim()
+            .replace(/^,\s*|\s*,$/g,'')
+            .replace(/,\s*,/g, ', ')
+            .trim();
+}
+WORDS.forEach(w=>{
+  w._posPure = stripLevels(w.pos);
+  w._displayPos = w._posPure + (w.zh ? ' ' + w.zh : '');
+});
+
+const LS_FAV = 'oxford3000:wordbook:fav:v1';
+const LS_REMOVED = 'oxford3000:wordbook:removed:v1';
+let PAGE_SIZE = 24;
+const LS_PAGE_SIZE = 'oxford3000:wordbook:pageSize:v1';
+try{ const saved = parseInt(localStorage.getItem(LS_PAGE_SIZE)||'24',10); if([12,24,36,48].includes(saved)) PAGE_SIZE = saved; }catch(e){}
+
+function loadSet(key){
+  try{
+    const raw = localStorage.getItem(key);
+    if(!raw) return new Set();
+    const arr = JSON.parse(raw);
+    return new Set(Array.isArray(arr)? arr : []);
+  }catch(e){ return new Set(); }
+}
+let favorites = loadSet(LS_FAV);
+let removed = loadSet(LS_REMOVED);
+// migrate from older keys if empty
+try{
+  if(favorites.size===0){
+    const old = localStorage.getItem('oxford3000:favorites:v2');
+    if(old){
+      const arr = JSON.parse(old);
+      if(Array.isArray(arr) && arr.length) { favorites = new Set(arr); localStorage.setItem(LS_FAV, JSON.stringify([...favorites])); }
+    }
+  }
+  if(removed.size===0){
+    const old2 = localStorage.getItem('oxford3000:mastered:v1') || localStorage.getItem('oxford3000:removed:v1');
+    if(old2){
+      const arr = JSON.parse(old2);
+      if(Array.isArray(arr) && arr.length) { removed = new Set(arr); localStorage.setItem(LS_REMOVED, JSON.stringify([...removed])); }
+    }
+  }
+}catch(e){}
+
+function save(){
+  localStorage.setItem(LS_FAV, JSON.stringify([...favorites]));
+  localStorage.setItem(LS_REMOVED, JSON.stringify([...removed]));
+}
+
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let activeStatus = 'learning'; // learning, favorite, removed
+let activeView = 'grid';
+let searchQuery = '';
+let levelFilter = 'all';
+let posFilter = 'all';
+let sortFilter = 'pdf';
+let alphaFilter = null;
+let currentPage = 1;
+let revealed = false;
+let flashCursor = 0;
+let activeFormat = 'txt';
+
+// DOM cache
+const els = {};
+function cacheEls(){
+  els.progressRing = document.getElementById('progressRing');
+  els.progressPercent = document.getElementById('progressPercent');
+  els.heroRemoved = document.getElementById('heroRemoved');
+  els.heroTotal = document.getElementById('heroTotal');
+  els.learningCount = document.getElementById('learningCount');
+  els.favoriteCount = document.getElementById('favoriteCount');
+  els.removedCount = document.getElementById('removedCount');
+  els.listTitle = document.getElementById('listTitle');
+  els.resultCount = document.getElementById('resultCount');
+  els.listDescription = document.getElementById('listDescription');
+  els.bulkAction = document.getElementById('bulkAction');
+  els.search = document.getElementById('search');
+  els.levelFilter = document.getElementById('levelFilter');
+  els.posFilter = document.getElementById('posFilter');
+  els.sortFilter = document.getElementById('sortFilter');
+  els.alphabet = document.getElementById('alphabet');
+  els.resetFilters = document.getElementById('resetFilters');
+  els.rangeLabel = document.getElementById('rangeLabel');
+  els.grid = document.getElementById('grid');
+  els.flashWrap = document.getElementById('flashWrap');
+  els.flashEmpty = document.getElementById('flashEmpty');
+  els.flashContent = document.getElementById('flashContent');
+  els.flashIndex = document.getElementById('flashIndex');
+  els.flashLevels = document.getElementById('flashLevels');
+  els.flashWord = document.getElementById('flashWord');
+  els.flashPhonetic = document.getElementById('flashPhonetic');
+  els.flashSpeak = document.getElementById('flashSpeak');
+  els.flashPos = document.getElementById('flashPos');
+  els.revealButton = document.getElementById('revealButton');
+  els.flashFavorite = document.getElementById('flashFavorite');
+  els.flashRemoved = document.getElementById('flashRemoved');
+  els.flashPrev = document.getElementById('flashPrev');
+  els.flashNext = document.getElementById('flashNext');
+  els.flashShuffle = document.getElementById('flashShuffle');
+  els.pager = document.getElementById('pager');
+  els.exportOverlay = document.getElementById('exportOverlay');
+  els.exportFav = document.getElementById('exportFav');
+  els.exportRemoved = document.getElementById('exportRemoved');
+  els.exportFavCount = document.getElementById('exportFavCount');
+  els.exportRemovedCount = document.getElementById('exportRemovedCount');
+  els.fileName = document.getElementById('fileName');
+  els.preview = document.getElementById('preview');
+  els.previewNote = document.getElementById('previewNote');
+  els.exportCount = document.getElementById('exportCount');
+  els.openExport = document.getElementById('openExport');
+  els.closeExport = document.getElementById('closeExport');
+  els.copyExport = document.getElementById('copyExport');
+  els.downloadExport = document.getElementById('downloadExport');
+  els.toast = document.getElementById('toast');
+  els.pageSize = document.getElementById('pageSize');
+  els.pageSizeWrap = document.getElementById('pageSizeWrap');
+}
+
+function levelOrder(l){
+  return ({'A1':0,'A2':1,'B1':2,'B2':3,'C1':4}[l] ?? 99);
+}
+
+function matchesPosFilter(ppLower, filter){
+  switch(filter){
+    case 'noun': return /\bn\./.test(ppLower);
+    case 'verb': return /\bv\./.test(ppLower);
+    case 'adj': return /\badj\./.test(ppLower);
+    case 'adv': return /\badv\./.test(ppLower);
+    case 'prep': return /\bprep\./.test(ppLower);
+    case 'pron': return /\bpron\./.test(ppLower);
+    case 'det': return /\bdet\./.test(ppLower);
+    case 'conj': return /\bconj\./.test(ppLower);
+    case 'number': return /\bnumber\b/.test(ppLower);
+    case 'exclam': return /\bexclam\./.test(ppLower);
+    case 'article': return /indefinite article/.test(ppLower);
+    case 'infinitive': return /infinitive marker/.test(ppLower);
+    default: return true;
+  }
+}
+
+function getFiltered(){
+  let arr = WORDS.filter(w=>{
+    // status
+    if(activeStatus==='learning' && removed.has(w.id)) return false;
+    if(activeStatus==='favorite' && !favorites.has(w.id)) return false;
+    if(activeStatus==='removed' && !removed.has(w.id)) return false;
+    if(activeStatus==='favorite' && removed.has(w.id)) return false;
+
+    if(alphaFilter && w.initial !== alphaFilter) return false;
+
+    if(levelFilter!=='all' && !w.levels.includes(levelFilter)) return false;
+
+    if(posFilter!=='all'){
+      const pp = w._posPure.toLowerCase();
+      if(!matchesPosFilter(pp, posFilter)) return false;
+    }
+
+    if(searchQuery){
+      const q = searchQuery.toLowerCase();
+      const head = w.head.toLowerCase();
+      const pp = w._posPure.toLowerCase();
+      const zh = (w.zh||'').toLowerCase();
+      const levels = w.levels.join(' ').toLowerCase();
+      const posRaw = w.pos.toLowerCase();
+      const pho = (w.phonetic||'').toLowerCase();
+      if(!(head.includes(q) || pp.includes(q) || zh.includes(q) || levels.includes(q) || posRaw.includes(q) || pho.includes(q))){
+        const headSimple = head.replace(/\s*\(.*\)/,'');
+        if(!headSimple.includes(q)) return false;
+      }
+    }
+    return true;
+  });
+
+  if(sortFilter==='alpha'){
+    arr = [...arr].sort((a,b)=> a.head.localeCompare(b.head, 'en'));
+  } else if(sortFilter==='level'){
+    arr = [...arr].sort((a,b)=>{
+      const la = levelOrder(a.levelPrimary);
+      const lb = levelOrder(b.levelPrimary);
+      if(la!==lb) return la-lb;
+      return a.head.localeCompare(b.head,'en');
+    });
+  } else if(sortFilter==='random'){
+    arr = [...arr];
+    for(let i=arr.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]]=[arr[j],arr[i]];
+    }
+  }
+  return arr;
+}
+
+function updateCounts(){
+  const total = TOTAL;
+  const rSize = removed.size;
+  const fSize = favorites.size;
+  const lSize = total - rSize;
+  els.learningCount.textContent = lSize.toLocaleString();
+  els.favoriteCount.textContent = fSize.toLocaleString();
+  els.removedCount.textContent = rSize.toLocaleString();
+  els.heroRemoved.textContent = rSize.toLocaleString();
+  els.heroTotal.textContent = total.toLocaleString();
+  const pct = total? Math.round(rSize/total*100) : 0;
+  els.progressPercent.textContent = pct + '%';
+  els.progressRing.style.setProperty('--pct', pct + '%');
+}
+
+function updateHeaderMeta(filtered){
+  const totalFiltered = filtered.length;
+  if(activeStatus==='learning'){
+    els.listTitle.textContent='学习清单';
+    els.listDescription.textContent='所有未移除的单词，包括已收藏的词。';
+    els.bulkAction.hidden = true;
+  } else if(activeStatus==='favorite'){
+    els.listTitle.textContent='已收藏';
+    els.listDescription.textContent='标记为需要继续学习的单词。';
+    if(favorites.size>0){
+      els.bulkAction.hidden = false;
+      els.bulkAction.textContent = `清空收藏 (${favorites.size})`;
+      els.bulkAction.dataset.action = 'clearFav';
+    } else {
+      els.bulkAction.hidden = true;
+    }
+  } else if(activeStatus==='removed'){
+    els.listTitle.textContent='已移除';
+    els.listDescription.textContent='已熟记、不再学习的单词，可随时恢复。';
+    if(removed.size>0){
+      els.bulkAction.hidden = false;
+      els.bulkAction.textContent = `恢复全部 (${removed.size})`;
+      els.bulkAction.dataset.action = 'clearRemoved';
+    } else {
+      els.bulkAction.hidden = true;
+    }
+  }
+  els.resultCount.textContent = totalFiltered.toLocaleString() + ' WORDS';
+  if(totalFiltered===0){
+    els.rangeLabel.textContent = '没有找到符合条件的词目';
+  } else {
+    if(activeView==='grid'){
+      const start = (currentPage-1)*PAGE_SIZE+1;
+      const end = Math.min(currentPage*PAGE_SIZE, totalFiltered);
+      els.rangeLabel.innerHTML = `显示 <b>${start.toLocaleString()}–${end.toLocaleString()}</b> · 共 <b>${totalFiltered.toLocaleString()}</b> 条`;
+    } else {
+      els.rangeLabel.innerHTML = `背诵模式 · 共 <b>${totalFiltered.toLocaleString()}</b> 条`;
+    }
+  }
+  // status tab active state
+  document.querySelectorAll('.status-tab').forEach(btn=>{
+    const s = btn.dataset.status;
+    const isActive = s===activeStatus;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', isActive);
+  });
+}
+
+function renderAlphabet(){
+  const letters = 'abcdefghijklmnopqrstuvwxyz'.split('');
+  els.alphabet.innerHTML = letters.map(l=>{
+    return `<button class="alpha ${alphaFilter===l?'active':''}" data-alpha="${l}" aria-pressed="${alphaFilter===l}">${l.toUpperCase()}</button>`;
+  }).join('');
+}
+
+function renderPager(filtered){
+  const total = filtered.length;
+  const totalPages = Math.ceil(total / PAGE_SIZE) || 1;
+  if(currentPage > totalPages) currentPage = totalPages;
+  if(currentPage < 1) currentPage = 1;
+
+  if(activeView==='flash' || total <= PAGE_SIZE){
+    els.pager.innerHTML = '';
+    els.pager.hidden = true;
+    return;
+  }
+  els.pager.hidden = false;
+  let html = '';
+
+  const prevDisabled = currentPage===1;
+  html += `<button class="page-btn" data-page="${currentPage-1}" ${prevDisabled?'disabled':''} aria-label="上一页">‹</button>`;
+
+  // window
+  const windowSize = 2;
+  let start = Math.max(1, currentPage - windowSize);
+  let end = Math.min(totalPages, currentPage + windowSize);
+
+  if(start > 1){
+    html += `<button class="page-btn ${1===currentPage?'active':''}" data-page="1">1</button>`;
+    if(start > 2) html += `<span class="page-ellipsis">…</span>`;
+  }
+  for(let p=start; p<=end; p++){
+    html += `<button class="page-btn ${p===currentPage?'active':''}" data-page="${p}">${p}</button>`;
+  }
+  if(end < totalPages){
+    if(end < totalPages-1) html += `<span class="page-ellipsis">…</span>`;
+    html += `<button class="page-btn ${totalPages===currentPage?'active':''}" data-page="${totalPages}">${totalPages}</button>`;
+  }
+
+  const nextDisabled = currentPage===totalPages;
+  html += `<button class="page-btn" data-page="${currentPage+1}" ${nextDisabled?'disabled':''} aria-label="下一页">›</button>`;
+  html += `<span class="page-caption">${currentPage} / ${totalPages}</span>`;
+
+  els.pager.innerHTML = html;
+}
+
+function renderGrid(){
+  const filtered = getFiltered();
+  updateHeaderMeta(filtered);
+  renderPager(filtered);
+
+  if(activeView==='flash'){
+    els.grid.hidden = true;
+    els.pager.hidden = true;
+    els.flashWrap.hidden = false;
+    return;
+  }
+  els.grid.hidden = false;
+  els.flashWrap.hidden = true;
+
+  const total = filtered.length;
+  if(total===0){
+    const isFav = activeStatus==='favorite';
+    const isRemoved = activeStatus==='removed';
+    let title = '没有找到单词';
+    let desc = '试试调整搜索、等级或词性筛选。';
+    if(isFav) { title='还没有收藏'; desc='在学习清单中点击“收藏”来标记需要继续学习的词。'; }
+    if(isRemoved) { title='还没有移除的单词'; desc='熟记后点击“移除”，它们会来到这里。'; }
+    els.grid.innerHTML = `<div class="empty"><div class="empty-icon"><svg class="icon"><use href="#i-info"></use></svg></div><h3>${title}</h3><p>${desc}</p><button id="emptyReset">重置筛选</button></div>`;
+    document.getElementById('emptyReset')?.addEventListener('click', ()=>{
+      clearFilters();
+    });
+    return;
+  }
+
+  const start = (currentPage-1)*PAGE_SIZE;
+  const pageItems = filtered.slice(start, start+PAGE_SIZE);
+
+  els.grid.innerHTML = pageItems.map(w=>{
+    const isFav = favorites.has(w.id);
+    const isRem = removed.has(w.id);
+    const pp = w._posPure;
+    const zh = w.zh||'';
+    const posWithZh = pp + (zh ? ' ' + zh : '');
+    const titleAttr = escapeHtml(posWithZh + ' · (' + w.pos + ')');
+    const displayPos = posWithZh.length > 42 ? posWithZh.slice(0,42)+'…' : posWithZh;
+    const levelsHtml = w.levels.map(l=>`<span class="level-badge level-${l}">${l}</span>`).join('');
+    const stateHtml = '';
+    return `
+    <article class="word-card ${isFav?'is-favorite':''} ${isRem?'is-removed':''}" data-id="${w.id}">
+      <div class="card-top">
+        <div class="level-group">${levelsHtml}</div>
+        <span class="card-number">#${String(w.id+1).padStart(4,'0')}</span>
+        ${stateHtml}
+      </div>
+      <div class="word-content">
+        <h3>${escapeHtml(w.head)}</h3>
+        <div class="phonetic-row">${w.phonetic ? `<p class="phonetic">/${escapeHtml(w.phonetic)}/</p>` : ''}<button class="speak-btn" data-speak="${escapeHtml(w.head)}" aria-label="美式发音" title="美式发音"><svg class="icon"><use href="#i-volume"></use></svg></button></div>
+        <div class="pos-list">
+          ${(w.senses||[]).map(s=>`<div class="pos-item"><span class="pos-tag">${escapeHtml(s.pos)}</span><span class="pos-zh">${escapeHtml(s.zh)}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="card-actions">
+        <button class="mark-btn favorite ${isFav?'selected':''}" data-action="fav" data-id="${w.id}" aria-pressed="${isFav}" aria-label="收藏" title="收藏">
+          <svg class="icon"><use href="#i-star"></use></svg>
+        </button>
+        <button class="mark-btn removed ${isRem?'selected':''}" data-action="removed" data-id="${w.id}" aria-pressed="${isRem}" aria-label="移除" title="移除">
+          <svg class="icon"><use href="#i-trash"></use></svg>
+        </button>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function renderFlash(){
+  const filtered = getFiltered();
+  if(activeView!=='flash') {
+    els.flashWrap.hidden = true;
+    els.grid.hidden = false;
+    return;
+  }
+  els.grid.hidden = true;
+  els.pager.hidden = true;
+  els.flashWrap.hidden = false;
+  updateHeaderMeta(filtered);
+  renderPager(filtered);
+
+  if(filtered.length===0){
+    els.flashEmpty.hidden = false;
+    els.flashContent.hidden = true;
+    els.flashEmpty.innerHTML = `<div class="empty"><div class="empty-icon"><svg class="icon"><use href="#i-info"></use></svg></div><h3>没有符合条件的单词</h3><p>试试调整筛选条件或切换学习状态。</p><button id="flashEmptyReset">重置筛选</button></div>`;
+    document.getElementById('flashEmptyReset')?.addEventListener('click', clearFilters);
+    return;
+  }
+  els.flashEmpty.hidden = true;
+  els.flashContent.hidden = false;
+
+  if(flashCursor >= filtered.length) flashCursor = 0;
+  if(flashCursor < 0) flashCursor = 0;
+  const w = filtered[flashCursor];
+  const pp = w._posPure;
+  const zh = w.zh||'';
+  const posWithZh = pp + (zh? ' ' + zh : '');
+  els.flashIndex.textContent = (flashCursor+1).toLocaleString() + ' / ' + filtered.length.toLocaleString();
+  els.flashLevels.innerHTML = w.levels.map(l=>`<span class="level-badge level-${l}">${l}</span>`).join('');
+  els.flashWord.textContent = w.head;
+  els.flashPhonetic.textContent = w.phonetic ? `/${w.phonetic}/` : '';
+  // 更新闪卡发音按钮
+  if(els.flashSpeak){
+    els.flashSpeak.dataset.speak = w.head;
+    els.flashSpeak.setAttribute('aria-label', `美式发音：${w.head}`);
+    els.flashSpeak.title = `美式发音：${getSpeakText(w.head)}`;
+  }
+  // 背诵卡自动美式发音（仅在 flash 视图）
+  if(activeView==='flash' && filtered.length){
+    // 延迟一点避免与上一条重叠，且等待 voices 加载
+    setTimeout(()=> speakAmerican(w.head, els.flashSpeak), 280);
+  }
+  if(revealed){
+    const listHtml = (w.senses||[]).map(s=>`<div class="flash-pos-item"><span class="pos-tag">${escapeHtml(s.pos)}</span> <span class="pos-zh">${escapeHtml(s.zh)}</span></div>`).join('');
+    els.flashPos.innerHTML = `<div class="flash-pos-list">${listHtml}</div>`;
+    els.flashPos.style.color = '#3a455c';
+    els.flashPos.style.fontWeight = '400';
+    els.revealButton.textContent = '隐藏释义';
+  } else {
+    els.flashPos.textContent = '先想一想这个单词的词性与中文释义';
+    els.flashPos.style.color = '#8e98aa';
+    els.flashPos.style.fontWeight = '400';
+    els.revealButton.textContent = '显示词性与中文释义';
+  }
+  const isFav = favorites.has(w.id);
+  const isRem = removed.has(w.id);
+  els.flashFavorite.className = 'mark-btn favorite' + (isFav?' selected':'');
+  els.flashFavorite.innerHTML = `<svg class="icon"><use href="#i-star"></use></svg>收藏`;
+  els.flashFavorite.setAttribute('aria-pressed', isFav);
+  els.flashFavorite.dataset.id = w.id;
+  els.flashRemoved.className = 'mark-btn removed' + (isRem?' selected':'');
+  els.flashRemoved.innerHTML = `<svg class="icon"><use href="#i-trash"></use></svg>移除`;
+  els.flashRemoved.setAttribute('aria-pressed', isRem);
+  els.flashRemoved.dataset.id = w.id;
+
+  els.flashPrev.disabled = filtered.length<=1;
+  els.flashNext.disabled = filtered.length<=1;
+}
+
+function renderAll(){
+  updateCounts();
+  if(activeView==='grid'){
+    els.flashWrap.hidden = true;
+    els.grid.hidden = false;
+    if(els.pageSizeWrap) els.pageSizeWrap.hidden = false;
+    renderGrid();
+  } else {
+    els.grid.hidden = true;
+    els.pager.hidden = true;
+    els.flashWrap.hidden = false;
+    if(els.pageSizeWrap) els.pageSizeWrap.hidden = true;
+    renderFlash();
+  }
+  renderAlphabet();
+}
+
+function toggleFav(id){
+  id = Number(id);
+  const w = WORDS.find(x=>x.id===id);
+  const name = w ? w.head : '';
+  if(removed.has(id)) removed.delete(id);
+  if(favorites.has(id)) favorites.delete(id);
+  else favorites.add(id);
+  save();
+  flashCursorStay(id);
+  renderAll();
+  toast(favorites.has(id) ? `已收藏 ${name}` : `已取消收藏 ${name}`);
+  updateExportPreview();
+}
+function toggleRemoved(id){
+  id = Number(id);
+  if(favorites.has(id)) favorites.delete(id);
+  if(removed.has(id)) removed.delete(id);
+  else removed.add(id);
+  save();
+  // if we removed current visible card in learning view, maybe pagination shifts
+  // adjust flashCursor to stay near same word
+  flashCursorStay(id, true);
+  renderAll();
+  toast(removed.has(id) ? '已标记为已掌握' : '已恢复到学习清单');
+  updateExportPreview();
+}
+function flashCursorStay(id, isRemovedToggle){
+  // keep flashCursor pointing to same logical filtered set after toggle
+  // If toggling causes word to disappear from current activeStatus view, we should not jump incorrectly.
+  // Just keep cursor within bounds - simplest.
+}
+
+function toast(msg){
+  const t = els.toast;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+
+function clearFilters(){
+  searchQuery = '';
+  levelFilter='all';
+  posFilter='all';
+  sortFilter='pdf';
+  alphaFilter=null;
+  currentPage=1;
+  revealed=false;
+  flashCursor=0;
+  els.search.value='';
+  els.levelFilter.value='all';
+  els.posFilter.value='all';
+  els.sortFilter.value='pdf';
+  renderAll();
+}
+
+// Export
+function getSelectedScopes(){
+  const fav = els.exportFav && els.exportFav.checked;
+  const rem = els.exportRemoved && els.exportRemoved.checked;
+  const scopes=[];
+  if(fav) scopes.push('favorite');
+  if(rem) scopes.push('removed');
+  return scopes;
+}
+function getExportWordsForScope(scope){
+  let list=[];
+  if(scope==='favorite') list = WORDS.filter(w=>favorites.has(w.id));
+  else if(scope==='removed') list = WORDS.filter(w=>removed.has(w.id));
+  list.sort((a,b)=>a.id-b.id);
+  return list;
+}
+function getExportWords(){
+  const scopes = getSelectedScopes();
+  let list=[];
+  if(scopes.includes('favorite')) list = list.concat(getExportWordsForScope('favorite'));
+  if(scopes.includes('removed')) list = list.concat(getExportWordsForScope('removed'));
+  // 去重（收藏与移除互斥，一般无需）
+  const seen=new Set(); const dedup=[];
+  for(const w of list){ if(!seen.has(w.id)){ seen.add(w.id); dedup.push(w);} }
+  dedup.sort((a,b)=>a.id-b.id);
+  return dedup;
+}
+function buildExportContent(format){
+  const words = getExportWords();
+  if(format==='txt'){
+    return words.map(w=>{
+      const pp=w._posPure;
+      const zh=w.zh||'';
+      const mark = favorites.has(w.id) ? '收藏' : '移除';
+      const pho = w.phonetic ? ` /${w.phonetic}/` : '';
+      const sensesStr = (w.senses||[]).map(s=>`${s.pos} ${s.zh}`).join(', ');
+      return `${w.head}${pho} — ${sensesStr} [${w.levels.join('/')}] (${mark})`;
+    }).join('\n');
+  } else if(format==='csv'){
+    const header='head,phonetic,senses,levels,mark';
+    const rows = words.map(w=>{
+      const pp=w._posPure;
+      const zh=w.zh||'';
+      const mark = favorites.has(w.id)?'favorite':'removed';
+      const esc=s=>`"${String(s).replace(/"/g,'""')}"`;
+      const sensesCsv = (w.senses||[]).map(s=>`${s.pos} ${s.zh}`).join('; ');
+      return `${esc(w.head)},${esc(w.phonetic||'')},${esc(sensesCsv)},${esc(w.levels.join('/'))},${esc(mark)}`;
+    });
+    return [header, ...rows].join('\n');
+  } else if(format==='json'){
+    const data = words.map(w=>({
+      id:w.id,
+      head:w.head,
+      phonetic:w.phonetic||'',
+      pos:w._posPure,
+      zh:w.zh||'',
+      senses:w.senses||[],
+      levels:w.levels,
+      levelPrimary:w.levelPrimary,
+      mark: favorites.has(w.id)?'favorite':'removed'
+    }));
+    return '[' + '\n' + data.map(o => '  ' + JSON.stringify(o)).join(',\n') + '\n]';
+  } else if(format==='anki'){
+    return words.map(w=>{
+      const pp=w._posPure;
+      const zh=w.zh||'';
+      const mark=favorites.has(w.id)?'收藏':'移除';
+      const phoA = w.phonetic ? ` /${w.phonetic}/` : '';
+      const sensesA = (w.senses||[]).map(s=>`${s.pos} ${s.zh}`).join(', ');
+      return `${w.head}${phoA}\t${sensesA} [${w.levels.join('/')}] ${mark}`;
+    }).join('\n');
+  } else if(format==='md'){
+    // Markdown: 表格 + 每词详情
+    const header = `# Oxford 5000 标记单词
+
+> 导出时间: ${new Date().toLocaleString('zh-CN')} | 格式: Markdown | 统计: ${words.length} 条
+
+| # | 单词 | 音标 | 词性/释义 | 等级 | 标记 |
+|---|------|------|-----------|------|------|
+`;
+    const rows = words.map((w,i)=>{
+      const pho = w.phonetic ? `/${w.phonetic}/` : '';
+      const sensesStr = (w.senses||[]).map(s=>`${s.pos} ${s.zh}`).join('<br>');
+      const mark = favorites.has(w.id) ? '收藏' : '移除';
+      const escMd = s=> String(s).replace(/\|/g,'\\|').replace(/\n/g,' ');
+      return `| ${i+1} | **${escMd(w.head)}** | ${escMd(pho)} | ${escMd(sensesStr)} | ${w.levels.join('/')} | ${mark} |`;
+    }).join('\n');
+    const foot = `
+
+---
+*Oxford 5000* · Oxford 5000 American English · 已补充中文释义与音标
+`;
+    return header + rows + foot;
+  }
+  return '';
+}
+function updateExportPreview(){
+  if(els.exportOverlay.hidden) return;
+  const scopes = getSelectedScopes();
+  const words = getExportWords();
+  const favCount = WORDS.filter(w=>favorites.has(w.id)).length;
+  const remCount = WORDS.filter(w=>removed.has(w.id)).length;
+  if(els.exportFavCount) els.exportFavCount.textContent = `(${favCount})`;
+  if(els.exportRemovedCount) els.exportRemovedCount.textContent = `(${remCount})`;
+  // 更新计数文案，区分多选
+  if(scopes.length===0){
+    els.exportCount.textContent = `未选择任何标记`;
+  } else if(scopes.length===1){
+    const single = scopes[0]==='favorite' ? favCount : remCount;
+    els.exportCount.textContent = `共 ${single.toLocaleString()} 条` + (scopes[0]==='favorite' ? ' · 已收藏' : ' · 已移除');
+  } else {
+    els.exportCount.textContent = `共 ${words.length.toLocaleString()} 条 · 已收藏 ${favCount} / 已移除 ${remCount}`;
+  }
+  // 预览内容：若两项都选，预览为合并内容的前15行；若多文件下载，预览仍显示合并
+  const content = buildExportContent(activeFormat);
+  const lines = content.split('\n');
+  const previewLines = lines.slice(0,15).join('\n');
+  els.preview.value = previewLines + (lines.length>15 ? '\n…（预览仅显示前 15 条，下载时按标记分文件）' : '');
+  // 若两项都选且文件数>1，提示
+  if(scopes.length>1){
+    const ext = getFileExt(activeFormat);
+    const base = (els.fileName.value.trim() || 'oxford5000-marked').replace(/[\\\/:*?"<>|]/g,'_');
+    const hint = `将下载 ${scopes.length} 个文件：${scopes.map(s=> base + '-' + s + '.' + ext).join(' , ')}`;
+    if(els.previewNote) els.previewNote.textContent = hint + ' · ' + '预览为合并预览';
+  } else {
+    if(els.previewNote) els.previewNote.textContent = '预览最多显示前 15 条；下载文件包含所选范围内的全部单词和标记状态。';
+  }
+}
+
+function openExport(){
+  els.exportOverlay.hidden = false;
+  document.body.classList.add('modal-open');
+  updateExportPreview();
+}
+function closeExport(){
+  els.exportOverlay.hidden = true;
+  document.body.classList.remove('modal-open');
+}
+function getFileExt(fmt){
+  return ({txt:'txt', csv:'csv', json:'json', anki:'txt', md:'md'}[fmt]||'txt');
+}
+function downloadExport(){
+  const scopes = getSelectedScopes();
+  if(scopes.length===0){ toast('请先勾选要导出的标记'); return; }
+  const words = getExportWords();
+  if(words.length===0){ toast('没有可导出的标记'); return; }
+  let rawName = els.fileName.value.trim() || 'oxford5000-marked';
+  rawName = rawName.replace(/[\\\/:*?"<>|]/g,'_').replace(/\.(txt|csv|json|md)$/i,'');
+  const ext = getFileExt(activeFormat);
+  if(scopes.length===1){
+    const scope = scopes[0];
+    const list = getExportWordsForScope(scope);
+    if(list.length===0){ toast('所选标记没有单词'); return; }
+    // 临时让 buildExportContent 基于单范围生成
+    const origGet = getExportWords;
+    // 劫持：重写 getExportWords 以返回单范围
+    const savedGet = getExportWords;
+    getExportWords = ()=> list;
+    const content = buildExportContent(activeFormat);
+    getExportWords = savedGet;
+    const suffix = scope==='favorite' ? 'favorite' : 'removed';
+    // 始终加标记后缀，满足“文件名中加标记名”要求
+    const fullName = rawName + '-' + suffix + '.' + ext;
+    const blob = new Blob([content], {type:'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download=fullName;
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 1000);
+    toast(`已下载 ${list.length} 条 · ${fullName}`);
+  } else {
+    // 多选：分别下载两个文件
+    let total=0;
+    scopes.forEach((scope, idx)=>{
+      const list = getExportWordsForScope(scope);
+      if(list.length===0) return;
+      const savedGet = getExportWords;
+      getExportWords = ()=> list;
+      const content = buildExportContent(activeFormat);
+      getExportWords = savedGet;
+      const suffix = scope==='favorite' ? 'favorite' : 'removed';
+      const fullName = rawName + '-' + suffix + '.' + ext;
+      const blob = new Blob([content], {type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url; a.download=fullName;
+      document.body.appendChild(a);
+      // 延迟触发，避免浏览器拦截
+      setTimeout(()=> a.click(), idx*350);
+      setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 3000 + idx*350);
+      total+=list.length;
+    });
+    toast(`已下载 ${scopes.length} 个文件 · 共 ${total} 条`);
+  }
+}
+async function copyExport(){
+  const content = buildExportContent(activeFormat);
+  if(!content){ toast('没有可复制的内容'); return; }
+  try{
+    await navigator.clipboard.writeText(content);
+    toast('已复制到剪贴板');
+  }catch(e){
+    els.preview.focus(); els.preview.select();
+    document.execCommand('copy');
+    toast('已复制到剪贴板');
+  }
+}
+
+function bindEvents(){
+  // status tabs
+  document.querySelectorAll('.status-tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      activeStatus = btn.dataset.status;
+      currentPage=1;
+      flashCursor=0;
+      revealed=false;
+      renderAll();
+    });
+  });
+  // view switch
+  document.querySelectorAll('.view-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      activeView = btn.dataset.view;
+      document.querySelectorAll('.view-btn').forEach(b=>{ b.classList.toggle('active', b===btn); b.setAttribute('aria-pressed', b===btn); });
+      currentPage=1;
+      revealed=false;
+      renderAll();
+    });
+  });
+  // search
+  els.search.addEventListener('input', (e)=>{
+    searchQuery = e.target.value.trim();
+    currentPage=1;
+    flashCursor=0;
+    revealed=false;
+    renderAll();
+  });
+  // filters
+  els.levelFilter.addEventListener('change', e=>{ levelFilter=e.target.value; currentPage=1; flashCursor=0; revealed=false; renderAll(); });
+  els.posFilter.addEventListener('change', e=>{ posFilter=e.target.value; currentPage=1; flashCursor=0; revealed=false; renderAll(); });
+  els.sortFilter.addEventListener('change', e=>{ sortFilter=e.target.value; currentPage=1; flashCursor=0; revealed=false; renderAll(); });
+  // alphabet
+  els.alphabet.addEventListener('click', e=>{
+    const btn = e.target.closest('.alpha');
+    if(!btn) return;
+    const a = btn.dataset.alpha;
+    if(alphaFilter===a) alphaFilter=null;
+    else alphaFilter=a;
+    currentPage=1; flashCursor=0; revealed=false;
+    renderAll();
+  });
+  els.resetFilters.addEventListener('click', clearFilters);
+  if(els.pageSize){
+    els.pageSize.value = String(PAGE_SIZE);
+    els.pageSize.addEventListener('change', e=>{
+      const v = parseInt(e.target.value,10);
+      if([12,24,36,48].includes(v)){
+        PAGE_SIZE = v;
+        try{ localStorage.setItem(LS_PAGE_SIZE, String(v)); }catch(e){}
+        currentPage = 1;
+        renderAll();
+      }
+    });
+  }
+  // bulk action
+  els.bulkAction.addEventListener('click', ()=>{
+    const action = els.bulkAction.dataset.action;
+    if(action==='clearFav'){
+      if(confirm(`确定清空全部 ${favorites.size} 条收藏？`)){
+        favorites.clear(); save(); renderAll(); updateExportPreview(); toast('已清空收藏');
+      }
+    } else if(action==='clearRemoved'){
+      if(confirm(`确定恢复全部 ${removed.size} 条已移除的单词到学习清单？`)){
+        removed.clear(); save(); renderAll(); updateExportPreview(); toast('已全部恢复');
+      }
+    }
+  });
+  // grid delegation
+  els.grid.addEventListener('click', e=>{
+    const speakBtn = e.target.closest('.speak-btn');
+    if(speakBtn){
+      e.preventDefault(); e.stopPropagation();
+      const head = speakBtn.dataset.speak;
+      speakAmerican(head, speakBtn);
+      return;
+    }
+    const btn = e.target.closest('.mark-btn');
+    if(!btn) return;
+    const id = btn.dataset.id;
+    const action = btn.dataset.action;
+    if(action==='fav') toggleFav(id);
+    else if(action==='removed') toggleRemoved(id);
+  });
+  // pager
+  els.pager.addEventListener('click', e=>{
+    const btn = e.target.closest('.page-btn');
+    if(!btn || btn.disabled) return;
+    const p = Number(btn.dataset.page);
+    if(!isNaN(p)){ currentPage=p; renderAll(); window.scrollTo({top: document.getElementById('workspace').offsetTop - 12, behavior:'smooth'}); }
+  });
+  // flash
+  els.revealButton.addEventListener('click', ()=>{ revealed=!revealed; renderFlash(); });
+  els.flashFavorite.addEventListener('click', ()=>{
+    const id = els.flashFavorite.dataset.id;
+    if(!id) return;
+    const prevId = id;
+    toggleFav(prevId);
+    if(activeView!=='flash') return;
+    const filtered = getFiltered();
+    if(filtered.length===0){ revealed=false; renderAll(); return; }
+    const still = filtered.some(w=> String(w.id)===String(prevId));
+    if(still){
+      flashCursor = (flashCursor + 1) % filtered.length;
+    } else {
+      if(flashCursor >= filtered.length) flashCursor = 0;
+    }
+    revealed = false;
+    renderAll();
+  });
+  els.flashRemoved.addEventListener('click', ()=>{
+    const id = els.flashRemoved.dataset.id;
+    if(!id) return;
+    const prevId = id;
+    toggleRemoved(prevId);
+    if(activeView!=='flash') return;
+    const filtered = getFiltered();
+    if(filtered.length===0){ revealed=false; renderAll(); return; }
+    const still = filtered.some(w=> String(w.id)===String(prevId));
+    if(still){
+      flashCursor = (flashCursor + 1) % filtered.length;
+    } else {
+      if(flashCursor >= filtered.length) flashCursor = 0;
+    }
+    revealed = false;
+    renderAll();
+  });
+  els.flashPrev.addEventListener('click', ()=>{
+    const filtered=getFiltered();
+    if(filtered.length===0) return;
+    flashCursor = (flashCursor -1 + filtered.length) % filtered.length;
+    revealed=false; renderFlash();
+  });
+  els.flashNext.addEventListener('click', ()=>{
+    const filtered=getFiltered();
+    if(filtered.length===0) return;
+    flashCursor = (flashCursor +1) % filtered.length;
+    revealed=false; renderFlash();
+  });
+  els.flashShuffle.addEventListener('click', ()=>{
+    const filtered=getFiltered();
+    if(filtered.length===0) return;
+    flashCursor = Math.floor(Math.random()*filtered.length);
+    revealed=false; renderFlash();
+    toast('已随机打乱');
+  });
+  if(els.flashSpeak){
+    els.flashSpeak.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const head = els.flashSpeak.dataset.speak || (getFiltered()[flashCursor] && getFiltered()[flashCursor].head);
+      speakAmerican(head, els.flashSpeak);
+    });
+  }
+  // export overlay
+  els.openExport.addEventListener('click', openExport);
+  els.closeExport.addEventListener('click', closeExport);
+  els.exportOverlay.addEventListener('click', (e)=>{ if(e.target===els.exportOverlay) closeExport(); });
+  if(els.exportFav) els.exportFav.addEventListener('change', updateExportPreview);
+  if(els.exportRemoved) els.exportRemoved.addEventListener('change', updateExportPreview);
+  document.querySelectorAll('.format-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.format-btn').forEach(b=>{ b.classList.remove('selected'); b.setAttribute('aria-pressed','false'); });
+      btn.classList.add('selected'); btn.setAttribute('aria-pressed','true');
+      activeFormat = btn.dataset.format;
+      updateExportPreview();
+    });
+  });
+  els.copyExport.addEventListener('click', copyExport);
+  els.downloadExport.addEventListener('click', downloadExport);
+  // keyboard
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='Escape' && !els.exportOverlay.hidden){ closeExport(); return; }
+    if(activeView!=='flash' || els.flashWrap.hidden) return;
+    if(e.target.matches('input, textarea, select')) return;
+    if(e.key==='ArrowLeft'){ e.preventDefault(); els.flashPrev.click(); }
+    else if(e.key==='ArrowRight'){ e.preventDefault(); els.flashNext.click(); }
+    else if((e.key==='s' || e.key==='S' || e.key==='v' || e.key==='V') && activeView==='flash'){
+      e.preventDefault();
+      const w = getFiltered()[flashCursor];
+      if(w) speakAmerican(w.head, els.flashSpeak);
+    }
+    else if(e.key===' '){ e.preventDefault(); revealed=!revealed; renderFlash(); }
+    else if(e.key.toLowerCase()==='f'){ e.preventDefault(); els.flashFavorite.click(); }
+    else if(e.key.toLowerCase()==='m'){ e.preventDefault(); els.flashRemoved.click(); }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  cacheEls();
+  // set footer note about zh
+  const footer = document.querySelector('.footer span:last-child');
+  if(footer) footer.textContent = '已补充中文释义（取自 ECDICT 首条中文释义，AI 等词手工校正）· 点击收藏/移除即可标记';
+  // 词库已单独提取为外部文本文件 words.json / Oxford5000.txt
+  const _grid=document.getElementById('grid');
+  if(_grid) _grid.innerHTML = `<div class="empty"><div class="empty-icon"><svg class="icon"><use href="#i-info"></use></svg></div><h3>正在加载词库…</h3><p>Oxford 5000 · 4916 词 · 文本文件 words.json</p></div>`;
+  if(els.heroTotal) els.heroTotal.textContent = '—';
+  if(els.pageSize) els.pageSize.value = String(PAGE_SIZE);
+  if(els.pageSizeWrap) els.pageSizeWrap.hidden = (activeView!=='grid');
+  renderAlphabet();
+  bindEvents();
+  loadWords();
+});
+
+</script>
+<script>
+// PWA Service Worker 注册
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').then(reg=>{
+      console.log('SW registered', reg.scope);
+    }).catch(err=> console.log('SW failed', err));
+  });
+}
+</script>
+</body>
+</html>
